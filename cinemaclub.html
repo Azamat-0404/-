@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КИНОТЕКА — Клуб любителей кино</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --red: #b5302a;
+  --bg: #080a0e;
+  --bg2: #0e1118;
+  --bg3: #141820;
+  --text: #e8e0d0;
+  --muted: #7a7060;
+  --border: rgba(201,168,76,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 4vw;
+  height:64px;
+  background:rgba(8,10,14,0.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;
+  letter-spacing:6px;
+  color:var(--gold);
+  text-shadow:0 0 40px rgba(201,168,76,0.4);
+}
+.logo span{color:var(--text);font-size:1rem;letter-spacing:2px;display:block;margin-top:-8px;font-family:'JetBrains Mono',monospace;font-weight:300;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:var(--muted);
+  text-decoration:none;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  transition:color 0.3s;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--gold);}
+.nav-right{display:flex;gap:1rem;align-items:center;}
+.btn-nav{
+  background:transparent;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  padding:6px 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:2px;
+  cursor:pointer;
+  transition:all 0.3s;
+  text-transform:uppercase;
+}
+.btn-nav:hover{background:var(--gold);color:var(--bg);}
+
+/* PAGES */
+.page{display:none;padding-top:64px;}
+.page.active{display:block;}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;
+  height:100vh;
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to right, rgba(8,10,14,0.95) 40%, rgba(8,10,14,0.5) 100%),
+    url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1600&q=80') center/cover;
+  animation:heroScale 20s ease-in-out infinite alternate;
+}
+@keyframes heroScale{from{transform:scale(1);}to{transform:scale(1.04);}}
+.hero-content{position:relative;z-index:2;padding:0 8vw;max-width:800px;}
+.hero-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;letter-spacing:4px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.hero-eyebrow::before{content:'';display:block;width:40px;height:1px;background:var(--gold);}
+.hero h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(4rem,9vw,8rem);
+  line-height:0.9;
+  letter-spacing:2px;
+  color:#fff;
+  margin-bottom:1.5rem;
+}
+.hero h1 em{
+  color:var(--gold);
+  font-style:italic;
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+}
+.hero-desc{
+  font-size:1.1rem;
+  color:rgba(232,224,208,0.7);
+  max-width:480px;
+  margin-bottom:2.5rem;
+  font-style:italic;
+}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--gold);
+  border:none;
+  color:var(--bg);
+  padding:14px 36px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem;letter-spacing:3px;
+  text-transform:uppercase;cursor:pointer;
+  transition:all 0.3s;font-weight:400;
+}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);}
+.btn-outline{
+  background:transparent;
+  border:1px solid rgba(232,224,208,0.4);
+  color:var(--text);
+  padding:14px 36px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem;letter-spacing:3px;
+  text-transform:uppercase;cursor:pointer;
+  transition:all 0.3s;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.hero-stats{
+  position:absolute;bottom:6vh;right:8vw;
+  display:flex;gap:3rem;
+}
+.stat{text-align:center;}
+.stat-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;color:var(--gold);
+  display:block;line-height:1;
+}
+.stat-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;
+}
+.hero-scroll{
+  position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:0.6rem;
+  letter-spacing:3px;color:var(--muted);text-transform:uppercase;
+  animation:bounce 2s ease-in-out infinite;
+}
+.hero-scroll::after{content:'↓';font-size:1rem;color:var(--gold);}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(6px);}}
+
+/* SECTION */
+section{padding:5rem 6vw;}
+.section-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:3rem;
+  border-bottom:1px solid var(--border);
+  padding-bottom:1.5rem;
+}
+.section-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2rem,4vw,3.5rem);
+  letter-spacing:3px;
+  color:var(--text);
+}
+.section-title span{color:var(--gold);}
+.section-sub{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:3px;
+  color:var(--muted);text-transform:uppercase;
+}
+.see-all{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:2px;
+  color:var(--gold);
+  text-decoration:none;text-transform:uppercase;
+  border-bottom:1px solid transparent;
+  transition:border-color 0.3s;cursor:pointer;background:none;border-top:none;border-left:none;border-right:none;
+}
+.see-all:hover{border-bottom-color:var(--gold);}
+
+/* GENRES STRIP */
+.genres-strip{
+  display:flex;gap:0.75rem;flex-wrap:wrap;
+  padding:2rem 6vw;
+  border-bottom:1px solid var(--border);
+}
+.genre-chip{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  padding:6px 20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;
+  transition:all 0.2s;
+}
+.genre-chip:hover,.genre-chip.active{
+  border-color:var(--gold);
+  color:var(--gold);
+  background:rgba(201,168,76,0.06);
+}
+
+/* MOVIE GRID */
+.movies-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:1.5rem;
+}
+.movie-card{
+  position:relative;cursor:pointer;overflow:hidden;
+  transition:transform 0.3s;
+  background:var(--bg2);
+}
+.movie-card:hover{transform:translateY(-6px);}
+.movie-card:hover .card-overlay{opacity:1;}
+.card-poster{
+  width:100%;
+  aspect-ratio:2/3;
+  object-fit:cover;
+  display:block;
+  filter:brightness(0.9);
+  transition:filter 0.3s,transform 0.3s;
+}
+.movie-card:hover .card-poster{filter:brightness(0.5);transform:scale(1.04);}
+.card-overlay{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.2rem;
+  background:linear-gradient(to top, rgba(8,10,14,0.98) 40%, transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.card-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;letter-spacing:1px;
+  color:#fff;margin-bottom:4px;
+}
+.card-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--muted);
+  letter-spacing:1px;margin-bottom:8px;
+}
+.card-rating{
+  display:flex;align-items:center;gap:6px;
+}
+.stars{color:var(--gold);font-size:0.8rem;}
+.rating-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;color:var(--gold);
+}
+.card-badge{
+  position:absolute;top:10px;left:10px;
+  background:var(--red);
+  color:#fff;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;letter-spacing:2px;
+  padding:3px 10px;text-transform:uppercase;
+}
+.card-bottom{
+  padding:0.8rem;
+  border-top:1px solid var(--border);
+}
+.card-bottom-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.95rem;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.card-bottom-year{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--muted);
+}
+
+/* FEATURED / SPOTLIGHT */
+.spotlight{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  min-height:500px;
+  margin-bottom:1.5rem;
+}
+.spotlight-img{
+  position:relative;overflow:hidden;
+}
+.spotlight-img img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(0.7);
+  transition:transform 6s ease;
+}
+.spotlight:hover .spotlight-img img{transform:scale(1.04);}
+.spotlight-content{
+  background:var(--bg2);
+  padding:4rem;
+  display:flex;flex-direction:column;justify-content:center;
+  border:1px solid var(--border);
+}
+.spotlight-genre{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.spotlight-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:3.5rem;letter-spacing:2px;
+  line-height:0.95;color:#fff;
+  margin-bottom:1rem;
+}
+.spotlight-desc{
+  font-size:1rem;
+  color:rgba(232,224,208,0.65);
+  font-style:italic;
+  margin-bottom:2rem;
+  line-height:1.7;
+}
+.spotlight-rating{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:2rem;
+}
+.big-rating{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:3rem;color:var(--gold);
+  line-height:1;
+}
+.rating-details{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);}
+
+/* TRAILER SECTION */
+.trailers-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:1.5rem;
+}
+.trailer-card{
+  position:relative;overflow:hidden;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  cursor:pointer;
+  transition:border-color 0.3s;
+}
+.trailer-card:hover{border-color:var(--gold);}
+.trailer-thumb{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  overflow:hidden;
+}
+.trailer-thumb img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(0.6);
+  transition:transform 0.5s,filter 0.3s;
+}
+.trailer-card:hover .trailer-thumb img{transform:scale(1.05);filter:brightness(0.4);}
+.play-btn{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:60px;height:60px;
+  border:2px solid rgba(255,255,255,0.8);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;
+  color:#fff;
+  transition:all 0.3s;
+  background:rgba(0,0,0,0.3);
+}
+.trailer-card:hover .play-btn{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--bg);
+  transform:translate(-50%,-50%) scale(1.1);
+}
+.trailer-info{padding:1.2rem;}
+.trailer-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;letter-spacing:1px;
+  color:var(--text);margin-bottom:4px;
+}
+.trailer-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--muted);
+  letter-spacing:1px;
+}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,0.9);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  max-width:900px;width:90vw;
+  max-height:90vh;overflow-y:auto;
+  position:relative;
+  animation:modalIn 0.3s ease;
+}
+@keyframes modalIn{from{transform:scale(0.95) translateY(20px);opacity:0;}to{transform:none;opacity:1;}}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;
+  background:transparent;border:none;
+  color:var(--muted);font-size:1.5rem;
+  cursor:pointer;z-index:10;
+  transition:color 0.2s;
+}
+.modal-close:hover{color:var(--gold);}
+.modal iframe{
+  width:100%;
+  aspect-ratio:16/9;
+  display:block;
+  border:none;
+}
+.modal-body{padding:2rem;}
+.modal-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;color:var(--text);
+  margin-bottom:0.5rem;
+}
+
+/* RANKINGS */
+.rankings-list{display:flex;flex-direction:column;gap:0;}
+.rank-item{
+  display:grid;
+  grid-template-columns:60px 100px 1fr auto;
+  align-items:center;gap:1.5rem;
+  padding:1rem 0;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:background 0.2s;
+}
+.rank-item:hover{background:rgba(201,168,76,0.04);padding-left:1rem;padding-right:1rem;margin:0 -1rem;}
+.rank-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.5rem;
+  color:var(--border);
+  text-align:center;
+  transition:color 0.2s;
+}
+.rank-item:hover .rank-num{color:var(--gold);}
+.rank-poster{
+  width:100%;
+  aspect-ratio:2/3;
+  object-fit:cover;
+}
+.rank-info .rank-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:1px;
+  color:var(--text);
+}
+.rank-info .rank-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;color:var(--muted);
+  letter-spacing:1px;
+}
+.rank-score{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;color:var(--gold);
+  text-align:right;
+}
+
+/* WATCHLIST */
+.watchlist-empty{
+  text-align:center;padding:4rem;
+  border:1px dashed var(--border);
+  color:var(--muted);
+  font-style:italic;
+}
+.watchlist-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:1rem;
+}
+.wl-card{
+  position:relative;
+  cursor:pointer;
+  border:1px solid var(--border);
+  overflow:hidden;
+  transition:border-color 0.2s;
+}
+.wl-card:hover{border-color:var(--gold);}
+.wl-remove{
+  position:absolute;top:6px;right:6px;
+  background:rgba(181,48,42,0.85);
+  border:none;color:#fff;
+  width:24px;height:24px;
+  font-size:0.85rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.2s;
+}
+.wl-card:hover .wl-remove{opacity:1;}
+.wl-card img{width:100%;aspect-ratio:2/3;object-fit:cover;}
+.wl-title{
+  padding:0.5rem;
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.85rem;color:var(--text);
+}
+.wl-status{
+  padding:0 0.5rem 0.5rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.6rem;letter-spacing:1px;
+  text-transform:uppercase;
+}
+.status-want{color:var(--gold);}
+.status-watching{color:#4a90d9;}
+.status-done{color:#5cb85c;}
+
+/* REVIEWS */
+.reviews-list{display:flex;flex-direction:column;gap:1.5rem;}
+.review-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:2rem;
+  transition:border-color 0.2s;
+}
+.review-card:hover{border-color:rgba(201,168,76,0.4);}
+.review-header{
+  display:flex;align-items:center;gap:1rem;
+  margin-bottom:1rem;
+}
+.reviewer-avatar{
+  width:44px;height:44px;border-radius:50%;
+  object-fit:cover;border:2px solid var(--gold);
+}
+.reviewer-name{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem;color:var(--text);
+  letter-spacing:1px;
+}
+.review-date{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--muted);
+}
+.review-film{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;color:var(--gold);
+  margin-bottom:0.5rem;
+}
+.review-text{
+  font-size:1rem;
+  color:rgba(232,224,208,0.75);
+  font-style:italic;
+  line-height:1.75;
+}
+.review-stars{color:var(--gold);margin-top:1rem;font-size:1.1rem;}
+
+/* RECOMMENDATIONS */
+.picks-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1.5rem;
+}
+.pick-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.3s,border-color 0.3s;
+}
+.pick-card:hover{transform:translateY(-4px);border-color:rgba(201,168,76,0.4);}
+.pick-banner{
+  width:100%;aspect-ratio:16/9;
+  object-fit:cover;
+  filter:brightness(0.75);
+  transition:filter 0.3s;
+}
+.pick-card:hover .pick-banner{filter:brightness(0.55);}
+.pick-body{padding:1.5rem;}
+.pick-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:0.5rem;
+}
+.pick-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.6rem;letter-spacing:1px;
+  color:var(--text);margin-bottom:0.5rem;
+}
+.pick-desc{
+  font-size:0.9rem;color:var(--muted);
+  font-style:italic;line-height:1.6;
+}
+
+/* COMMUNITY */
+.community-hero{
+  text-align:center;
+  padding:5rem 6vw;
+  background:
+    radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%);
+  border-bottom:1px solid var(--border);
+}
+.community-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,6vw,5rem);
+  letter-spacing:4px;color:var(--text);
+  margin-bottom:1rem;
+}
+.community-title span{color:var(--gold);}
+.community-desc{
+  font-size:1.1rem;color:var(--muted);
+  font-style:italic;max-width:600px;margin:0 auto 2rem;
+}
+.members-strip{
+  display:flex;justify-content:center;
+  gap:-10px;margin-top:2rem;
+}
+.member-avatar{
+  width:48px;height:48px;border-radius:50%;
+  border:2px solid var(--bg);
+  object-fit:cover;
+  margin-left:-10px;
+}
+.member-count{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;color:var(--muted);
+  margin-top:1rem;letter-spacing:2px;
+}
+
+/* FOOTER */
+footer{
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  padding:3rem 6vw;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr auto;
+  gap:3rem;
+  align-items:start;
+}
+.footer-brand .logo{font-size:1.8rem;}
+.footer-brand p{
+  font-size:0.85rem;color:var(--muted);
+  font-style:italic;margin-top:0.5rem;
+  max-width:220px;
+}
+.footer-col h4{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.footer-col a{
+  display:block;
+  font-size:0.9rem;color:var(--muted);
+  text-decoration:none;margin-bottom:0.4rem;
+  transition:color 0.2s;
+  cursor:pointer;
+}
+.footer-col a:hover{color:var(--text);}
+.footer-bottom{
+  border-top:1px solid var(--border);
+  padding:1.5rem 6vw;
+  display:flex;justify-content:space-between;
+  align-items:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.65rem;color:var(--muted);
+  letter-spacing:1px;
+}
+
+/* NOTIFICATION */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:3000;
+  background:var(--bg3);
+  border:1px solid var(--gold);
+  padding:1rem 1.5rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.75rem;color:var(--gold);
+  letter-spacing:1px;
+  transform:translateY(100px);opacity:0;
+  transition:all 0.4s;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* DIVIDER */
+.divider{
+  height:1px;background:var(--border);
+  margin:0 6vw;
+}
+
+/* SEARCH BAR */
+.search-wrap{
+  padding:2rem 6vw 0;
+  display:flex;gap:1rem;align-items:center;
+}
+.search-input{
+  flex:1;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px 20px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;
+  outline:none;
+  transition:border-color 0.2s;
+}
+.search-input:focus{border-color:var(--gold);}
+.search-input::placeholder{color:var(--muted);font-style:italic;}
+
+/* TABS */
+.tabs{
+  display:flex;gap:0;
+  border-bottom:1px solid var(--border);
+  margin-bottom:2rem;
+}
+.tab{
+  padding:12px 28px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.7rem;letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--muted);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+  transition:all 0.2s;
+  background:none;border-top:none;border-left:none;border-right:none;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* ANIMATE IN */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:none;}
+}
+.fade-up{animation:fadeUp 0.6s ease both;}
+.delay-1{animation-delay:0.1s;}
+.delay-2{animation-delay:0.2s;}
+.delay-3{animation-delay:0.3s;}
+.delay-4{animation-delay:0.4s;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .spotlight{grid-template-columns:1fr;}
+  footer{grid-template-columns:1fr 1fr;}
+  .rank-item{grid-template-columns:40px 70px 1fr auto;}
+  .hero-stats{display:none;}
+}
+@media(max-width:600px){
+  .nav-links{display:none;}
+  footer{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="logo">КИНОТЕКА<span>КЛУБ ЛЮБИТЕЛЕЙ КИНО</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Главная</a></li>
+    <li><a href="#" onclick="showPage('catalog',this)">Каталог</a></li>
+    <li><a href="#" onclick="showPage('trailers',this)">Трейлеры</a></li>
+    <li><a href="#" onclick="showPage('ratings',this)">Рейтинги</a></li>
+    <li><a href="#" onclick="showPage('watchlist',this)">Мой список</a></li>
+    <li><a href="#" onclick="showPage('reviews',this)">Рецензии</a></li>
+    <li><a href="#" onclick="showPage('picks',this)">Подборки</a></li>
+    <li><a href="#" onclick="showPage('community',this)">Клуб</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-nav" onclick="showPage('watchlist', document.querySelectorAll('.nav-links a')[4])">Мой список</button>
+  </div>
+</nav>
+
+<!-- ==================== HOME ==================== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow fade-up">Добро пожаловать в клуб</div>
+      <h1 class="fade-up delay-1">МИР<br><em>большого</em><br>КИНО</h1>
+      <p class="hero-desc fade-up delay-2">Каталог. Рейтинги. Рецензии. Трейлеры. Подборки. Всё для настоящих ценителей кинематографа.</p>
+      <div class="hero-btns fade-up delay-3">
+        <button class="btn-primary" onclick="showPage('catalog',document.querySelectorAll('.nav-links a')[1])">Смотреть каталог</button>
+        <button class="btn-outline" onclick="showPage('trailers',document.querySelectorAll('.nav-links a')[2])">Трейлеры</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">4 200</span><span class="stat-label">Фильмов</span></div>
+      <div class="stat"><span class="stat-num">870</span><span class="stat-label">Сериалов</span></div>
+      <div class="stat"><span class="stat-num">12K</span><span class="stat-label">Участников</span></div>
+    </div>
+    <div class="hero-scroll">Листать</div>
+  </div>
+
+  <!-- SPOTLIGHT -->
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Фильм недели</div>
+        <div class="section-title">В <span>ЦЕНТРЕ</span> ВНИМАНИЯ</div>
+      </div>
+    </div>
+    <div class="spotlight">
+      <div class="spotlight-img">
+        <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800&q=80" alt="Dune">
+      </div>
+      <div class="spotlight-content">
+        <div class="spotlight-genre">Научная фантастика · 2024</div>
+        <div class="spotlight-title">ДЮНА:<br>ЧАСТЬ ВТОРАЯ</div>
+        <p class="spotlight-desc">Пол Атрейдес объединяется с Чани и фрименами, вступая на путь мести против тех, кто уничтожил его семью. Грандиозное зрелище нашего времени.</p>
+        <div class="spotlight-rating">
+          <span class="big-rating">8.8</span>
+          <div class="rating-details">★★★★★<br>2 847 оценок на клубе</div>
+        </div>
+        <div style="display:flex;gap:1rem;">
+          <button class="btn-primary" onclick="addToWatchlist('Дюна: Часть вторая','https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=200&q=80')">+ В мой список</button>
+          <button class="btn-outline" onclick="showPage('trailers',document.querySelectorAll('.nav-links a')[2])">Смотреть трейлер</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR NOW -->
+  <div class="genres-strip">
+    <button class="genre-chip active" onclick="filterGenre(this,'all')">Все жанры</button>
+    <button class="genre-chip" onclick="filterGenre(this,'sci-fi')">🚀 Фантастика</button>
+    <button class="genre-chip" onclick="filterGenre(this,'thriller')">🔪 Триллер</button>
+    <button class="genre-chip" onclick="filterGenre(this,'drama')">🎭 Драма</button>
+    <button class="genre-chip" onclick="filterGenre(this,'action')">💥 Боевик</button>
+    <button class="genre-chip" onclick="filterGenre(this,'horror')">👁 Хоррор</button>
+    <button class="genre-chip" onclick="filterGenre(this,'comedy')">😂 Комедия</button>
+    <button class="genre-chip" onclick="filterGenre(this,'romance')">🌹 Мелодрама</button>
+    <button class="genre-chip" onclick="filterGenre(this,'anime')">⛩ Аниме</button>
+    <button class="genre-chip" onclick="filterGenre(this,'doc')">📽 Документальное</button>
+    <button class="genre-chip" onclick="filterGenre(this,'series')">📺 Сериалы</button>
+  </div>
+
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Сейчас смотрят</div>
+        <div class="section-title">ПОПУЛЯРНОЕ</div>
+      </div>
+      <button class="see-all" onclick="showPage('catalog',document.querySelectorAll('.nav-links a')[1])">Весь каталог →</button>
+    </div>
+    <div class="movies-grid" id="home-grid"></div>
+  </section>
+</div>
+
+<!-- ==================== CATALOG ==================== -->
+<div id="page-catalog" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">База фильмов и сериалов</div>
+        <div class="section-title">КА<span>ТА</span>ЛОГ</div>
+      </div>
+    </div>
+  </section>
+  <div class="search-wrap">
+    <input class="search-input" placeholder="Поиск по названию, режиссёру, актёру..." oninput="searchCatalog(this.value)">
+  </div>
+  <div class="genres-strip" style="margin-top:1rem;">
+    <button class="genre-chip active" onclick="filterCatalog(this,'all')">Все</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'sci-fi')">🚀 Фантастика</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'thriller')">🔪 Триллер</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'drama')">🎭 Драма</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'action')">💥 Боевик</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'horror')">👁 Хоррор</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'comedy')">😂 Комедия</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'romance')">🌹 Мелодрама</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'anime')">⛩ Аниме</button>
+    <button class="genre-chip" onclick="filterCatalog(this,'series')">📺 Сериалы</button>
+  </div>
+  <section>
+    <div class="movies-grid" id="catalog-grid"></div>
+  </section>
+</div>
+
+<!-- ==================== TRAILERS ==================== -->
+<div id="page-trailers" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Смотреть прямо сейчас</div>
+        <div class="section-title">ТРЕЙ<span>ЛЕРЫ</span></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterTrailers(this,'all')">Все</button>
+      <button class="tab" onclick="filterTrailers(this,'new')">Новинки</button>
+      <button class="tab" onclick="filterTrailers(this,'blockbuster')">Блокбастеры</button>
+      <button class="tab" onclick="filterTrailers(this,'series')">Сериалы</button>
+      <button class="tab" onclick="filterTrailers(this,'classics')">Классика</button>
+    </div>
+    <div class="trailers-grid" id="trailers-grid"></div>
+  </section>
+</div>
+
+<!-- ==================== RATINGS ==================== -->
+<div id="page-ratings" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Лучшее по версии клуба</div>
+        <div class="section-title">РЕЙ<span>ТИНГИ</span></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchRatingsTab(this,'all')">Всё время</button>
+      <button class="tab" onclick="switchRatingsTab(this,'year')">2024–25</button>
+      <button class="tab" onclick="switchRatingsTab(this,'series')">Сериалы</button>
+    </div>
+    <div class="rankings-list" id="rankings-list"></div>
+  </section>
+</div>
+
+<!-- ==================== WATCHLIST ==================== -->
+<div id="page-watchlist" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Ваша персональная коллекция</div>
+        <div class="section-title">МОЙ <span>СПИСОК</span></div>
+      </div>
+      <div id="wl-count" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--muted);">0 ФИЛЬМОВ</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="filterWL(this,'all')">Все</button>
+      <button class="tab" onclick="filterWL(this,'want')">Хочу посмотреть</button>
+      <button class="tab" onclick="filterWL(this,'watching')">Смотрю</button>
+      <button class="tab" onclick="filterWL(this,'done')">Просмотрено</button>
+    </div>
+    <div id="watchlist-content"></div>
+  </section>
+</div>
+
+<!-- ==================== REVIEWS ==================== -->
+<div id="page-reviews" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Мнения участников клуба</div>
+        <div class="section-title">РЕ<span>ЦЕН</span>ЗИИ</div>
+      </div>
+      <button class="btn-nav" style="padding:10px 24px;" onclick="alert('Написать рецензию — скоро!')">+ Написать</button>
+    </div>
+    <div class="reviews-list" id="reviews-list"></div>
+  </section>
+</div>
+
+<!-- ==================== PICKS ==================== -->
+<div id="page-picks" class="page">
+  <section>
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Редакция клуба рекомендует</div>
+        <div class="section-title">ПОД<span>БОР</span>КИ</div>
+      </div>
+    </div>
+    <div class="picks-grid" id="picks-grid"></div>
+  </section>
+</div>
+
+<!-- ==================== COMMUNITY ==================== -->
+<div id="page-community" class="page">
+  <div class="community-hero">
+    <div class="community-title">КЛУБ <span>КИНОТЕКА</span></div>
+    <p class="community-desc">Сообщество людей, которые любят кино не как развлечение — а как искусство, философию, жизнь.</p>
+    <button class="btn-primary">Вступить в клуб</button>
+    <div style="margin-top:2rem;display:flex;flex-direction:column;align-items:center;">
+      <div class="members-strip">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=1" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=2" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=3" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=5" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=7" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=9" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=11" alt="">
+        <img class="member-avatar" src="https://i.pravatar.cc/50?img=12" alt="">
+      </div>
+      <div class="member-count">+ 11 924 УЧАСТНИКА УЖЕ В КЛУБЕ</div>
+    </div>
+  </div>
+  <section>
+    <div class="section-header">
+      <div><div class="section-title">АК<span>ТИВ</span>НОСТЬ</div></div>
+    </div>
+    <div class="reviews-list" id="community-feed"></div>
+  </section>
+</div>
+
+<!-- TRAILER MODAL -->
+<div class="modal-overlay" id="trailer-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <iframe id="trailer-iframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    <div class="modal-body">
+      <div class="modal-title" id="modal-title"></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);" id="modal-meta"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="logo">КИНОТЕКА<span>КЛУБ ЛЮБИТЕЛЕЙ КИНО</span></div>
+    <p>Место, где кино становится разговором.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Навигация</h4>
+    <a onclick="showPage('catalog',null)">Каталог</a>
+    <a onclick="showPage('trailers',null)">Трейлеры</a>
+    <a onclick="showPage('ratings',null)">Рейтинги</a>
+    <a onclick="showPage('picks',null)">Подборки</a>
+  </div>
+  <div class="footer-col">
+    <h4>Клуб</h4>
+    <a onclick="showPage('community',null)">О клубе</a>
+    <a onclick="showPage('reviews',null)">Рецензии</a>
+    <a onclick="showPage('watchlist',null)">Мой список</a>
+  </div>
+  <div class="footer-col">
+    <h4>Жанры</h4>
+    <a>🚀 Фантастика</a>
+    <a>🎭 Драма</a>
+    <a>🔪 Триллер</a>
+    <a>💥 Боевик</a>
+    <a>📺 Сериалы</a>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 КИНОТЕКА — Клуб любителей кино</span>
+  <span>Сделано с любовью к кино</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========== DATA ===========
+const MOVIES = [
+  {id:1,title:'Дюна: Часть вторая',year:2024,genre:'sci-fi',rating:8.8,poster:'https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=400&q=80',badge:'НОВИНКА'},
+  {id:2,title:'Оппенгеймер',year:2023,genre:'drama',rating:9.0,poster:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&q=80',badge:'ТОП'},
+  {id:3,title:'Мастер и Маргарита',year:2024,genre:'drama',rating:8.2,poster:'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&q=80',badge:''},
+  {id:4,title:'Чужой: Ромул',year:2024,genre:'horror',rating:7.4,poster:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=400&q=80',badge:'ХОРРОР'},
+  {id:5,title:'Сквозь призму',year:2024,genre:'thriller',rating:7.8,poster:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80',badge:''},
+  {id:6,title:'Интерстеллар',year:2014,genre:'sci-fi',rating:9.3,poster:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=400&q=80',badge:'КЛАССИКА'},
+  {id:7,title:'Бэтмен',year:2022,genre:'action',rating:8.1,poster:'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=400&q=80',badge:''},
+  {id:8,title:'Топ Ган: Мэверик',year:2022,genre:'action',rating:8.5,poster:'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=400&q=80',badge:''},
+  {id:9,title:'Властелин колец',year:2001,genre:'drama',rating:9.1,poster:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80',badge:'КЛАССИКА'},
+  {id:10,title:'Слово пацана',year:2023,genre:'series',rating:8.9,poster:'https://images.unsplash.com/photo-1464925257126-6450e871c667?w=400&q=80',badge:'СЕРИАЛ'},
+  {id:11,title:'Сёгун',year:2024,genre:'series',rating:9.2,poster:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=80',badge:'СЕРИАЛ'},
+  {id:12,title:'Атака титанов',year:2013,genre:'anime',rating:9.4,poster:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400&q=80',badge:'АНИМЕ'},
+  {id:13,title:'Джокер',year:2019,genre:'drama',rating:8.4,poster:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&q=80',badge:''},
+  {id:14,title:'Достучаться до небес',year:1997,genre:'drama',rating:8.7,poster:'https://images.unsplash.com/photo-1433838552652-f9a46b332c40?w=400&q=80',badge:'КЛАССИКА'},
+  {id:15,title:'Матрица',year:1999,genre:'sci-fi',rating:9.2,poster:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=400&q=80',badge:'КЛАССИКА'},
+  {id:16,title:'Паразиты',year:2019,genre:'thriller',rating:8.6,poster:'https://images.unsplash.com/photo-1587909209111-5097e4f0e2b9?w=400&q=80',badge:'ОСКАР'},
+];
+
+const TRAILERS = [
+  {id:'t1',title:'Дюна: Часть вторая',year:2024,genre:'sci-fi',tag:'blockbuster',thumb:'https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=600&q=80',ytId:'Way9Dexny3w',meta:'Режиссёр: Дени Вильнёв · 2:31'},
+  {id:'t2',title:'Оппенгеймер — Официальный трейлер',year:2023,genre:'drama',tag:'blockbuster',thumb:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600&q=80',ytId:'uYPbbksJxIg',meta:'Режиссёр: Кристофер Нолан · 3:05'},
+  {id:'t3',title:'Чужой: Ромул',year:2024,genre:'horror',tag:'new',thumb:'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=600&q=80',ytId:'YoHD9XEInc0',meta:'Режиссёр: Феде Альварес · 2:18'},
+  {id:'t4',title:'Интерстеллар — Трейлер',year:2014,genre:'sci-fi',tag:'classics',thumb:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&q=80',ytId:'zSWdZVtXT7E',meta:'Режиссёр: Кристофер Нолан · 2:50'},
+  {id:'t5',title:'Сёгун — Трейлер сезона',year:2024,genre:'series',tag:'series',thumb:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80',ytId:'rRHiXuvn1m4',meta:'FX / Hulu · 2:05'},
+  {id:'t6',title:'Джокер: Фолі-а-де',year:2024,genre:'drama',tag:'new',thumb:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80',ytId:'_OFT1LBWrqY',meta:'Режиссёр: Тодд Филлипс · 2:28'},
+  {id:'t7',title:'Топ Ган: Мэверик',year:2022,genre:'action',tag:'blockbuster',thumb:'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=600&q=80',ytId:'qSqVVswa420',meta:'Том Круз · 2:48'},
+  {id:'t8',title:'Паразиты',year:2019,genre:'thriller',tag:'classics',thumb:'https://images.unsplash.com/photo-1587909209111-5097e4f0e2b9?w=600&q=80',ytId:'isOGD_7hNIY',meta:'Режиссёр: Пон Чжун Хо · 2:12'},
+  {id:'t9',title:'Атака титанов — Финальный сезон',year:2023,genre:'anime',tag:'series',thumb:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=80',ytId:'7hNIYbTkvl8',meta:'MAPPA · 1:55'},
+];
+
+const REVIEWS = [
+  {user:'Алексей М.',avatar:'https://i.pravatar.cc/50?img=1',date:'12 фев 2025',film:'Оппенгеймер',stars:5,text:'Нолан создал не просто байопик — это философский манифест о цене прогресса. Три часа пролетели как одно мгновение. Киллиан Мёрфи — абсолютное откровение.'},
+  {user:'Мария К.',avatar:'https://i.pravatar.cc/50?img=5',date:'3 янв 2025',film:'Сёгун',stars:5,text:'Редко сериал захватывает так полно. Каждый кадр — живопись. История, культура, интрига — всё на месте. Лучшее, что вышло на экране за последние годы.'},
+  {user:'Дмитрий Л.',avatar:'https://i.pravatar.cc/50?img=3',date:'28 дек 2024',film:'Мастер и Маргарита',stars:4,text:'Смелая интерпретация. Не Булгаков дословно — но атмосфера передана. Цоффи создал нечто своё, и это, пожалуй, правильно. Юра Борисов — просто восхитителен.'},
+  {user:'Анна Р.',avatar:'https://i.pravatar.cc/50?img=9',date:'20 дек 2024',film:'Дюна: Часть вторая',stars:5,text:'Вильнёв — поэт нашего времени. Дюна-2 — это эпос, который нужно видеть на большом экране. Зендая и Шаламе — идеальный дуэт.'},
+  {user:'Игорь С.',avatar:'https://i.pravatar.cc/50?img=7',date:'11 ноя 2024',film:'Паразиты',stars:5,text:'Смотрел уже в четвёртый раз. С каждым просмотром замечаешь новые детали. Это не кино — это шахматная партия с мастером.'},
+];
+
+const PICKS = [
+  {label:'Подборка редакции',title:'Лучшая фантастика десятилетия',desc:'10 фильмов, которые изменили жанр навсегда — от Интерстеллара до Дюны.',img:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&q=80'},
+  {label:'Для вечера пятницы',title:'Триллеры с неожиданным финалом',desc:'Подборка для тех, кто любит когда земля уходит из-под ног в финальных титрах.',img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80'},
+  {label:'Азиатское кино',title:'Шедевры Юго-Восточной Азии',desc:'Паразиты, Олдбой, Сёгун — кино, которое разрушает стереотипы.',img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80'},
+  {label:'Нолановский марафон',title:'Вселенная Кристофера Нолана',desc:'Все фильмы великого режиссёра в хронологическом порядке с комментариями клуба.',img:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600&q=80'},
+  {label:'Классика 90-х',title:'Фильмы, которые сформировали нас',desc:'Матрица, Достучаться до небес, Список Шиндлера — смотреть обязательно.',img:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=600&q=80'},
+  {label:'Аниме для взрослых',title:'Анимация без возраста',desc:'Аниме, которое доказало — мультфильмы бывают серьёзнее любого кино.',img:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&q=80'},
+];
+
+const RANKINGS_ALL = [
+  {rank:1,title:'Атака Титанов',year:'2013–2023',genre:'Аниме',score:9.4,poster:'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=200&q=80'},
+  {rank:2,title:'Интерстеллар',year:2014,genre:'Фантастика',score:9.3,poster:'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=200&q=80'},
+  {rank:3,title:'Сёгун',year:2024,genre:'Сериал',score:9.2,poster:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=200&q=80'},
+  {rank:4,title:'Матрица',year:1999,genre:'Фантастика',score:9.2,poster:'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=200&q=80'},
+  {rank:5,title:'Оппенгеймер',year:2023,genre:'Драма',score:9.0,poster:'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=200&q=80'},
+  {rank:6,title:'Властелин колец',year:2001,genre:'Драма',score:9.1,poster:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=80'},
+  {rank:7,title:'Слово пацана',year:2023,genre:'Сериал',score:8.9,poster:'https://images.unsplash.com/photo-1464925257126-6450e871c667?w=200&q=80'},
+  {rank:8,title:'Дюна: Часть вторая',year:2024,genre:'Фантастика',score:8.8,poster:'https://images.unsplash.com/photo-1608889825205-eebdb9fc5806?w=200&q=80'},
+  {rank:9,title:'Достучаться до небес',year:1997,genre:'Драма',score:8.7,poster:'https://images.unsplash.com/photo-1433838552652-f9a46b332c40?w=200&q=80'},
+  {rank:10,title:'Паразиты',year:2019,genre:'Триллер',score:8.6,poster:'https://images.unsplash.com/photo-1587909209111-5097e4f0e2b9?w=200&q=80'},
+];
+
+// =========== STATE ===========
+let watchlist = [];
+let currentWLFilter = 'all';
+
+// =========== PAGES ===========
+function showPage(pageId, linkEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+pageId).classList.add('active');
+  if(linkEl) linkEl.classList.add('active');
+  window.scrollTo(0,0);
+  if(pageId==='watchlist') renderWatchlist();
+}
+
+// =========== RENDER MOVIES ===========
+function movieCard(m) {
+  const stars = '★'.repeat(Math.round(m.rating/2)) + '☆'.repeat(5-Math.round(m.rating/2));
+  return `<div class="movie-card" data-genre="${m.genre}">
+    ${m.badge?`<div class="card-badge">${m.badge}</div>`:''}
+    <img class="card-poster" src="${m.poster}" alt="${m.title}" loading="lazy">
+    <div class="card-overlay">
+      <div class="card-title">${m.title}</div>
+      <div class="card-meta">${m.year} · ${genreLabel(m.genre)}</div>
+      <div class="card-rating"><span class="stars">${stars}</span><span class="rating-num">${m.rating}</span></div>
+      <div style="margin-top:8px;">
+        <button onclick="addToWatchlist('${m.title}','${m.poster}')" style="background:var(--gold);border:none;color:var(--bg);padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:2px;cursor:pointer;text-transform:uppercase;">+ СПИСОК</button>
+      </div>
+    </div>
+    <div class="card-bottom">
+      <div class="card-bottom-title">${m.title}</div>
+      <div class="card-bottom-year">${m.year}</div>
+    </div>
+  </div>`;
+}
+
+function genreLabel(g){
+  const map={sci:'Фантастика','sci-fi':'Фантастика',thriller:'Триллер',drama:'Драма',action:'Боевик',horror:'Хоррор',comedy:'Комедия',romance:'Мелодрама',anime:'Аниме',doc:'Документальное',series:'Сериал'};
+  return map[g]||g;
+}
+
+function renderHomeGrid(genre='all') {
+  const el = document.getElementById('home-grid');
+  const filtered = genre==='all' ? MOVIES.slice(0,8) : MOVIES.filter(m=>m.genre===genre).slice(0,8);
+  el.innerHTML = filtered.map(movieCard).join('');
+}
+
+function renderCatalogGrid(genre='all', search='') {
+  const el = document.getElementById('catalog-grid');
+  let filtered = MOVIES;
+  if(genre!=='all') filtered = filtered.filter(m=>m.genre===genre);
+  if(search) filtered = filtered.filter(m=>m.title.toLowerCase().includes(search.toLowerCase()));
+  el.innerHTML = filtered.map(movieCard).join('');
+}
+
+let catalogGenre='all', catalogSearch='';
+function filterCatalog(btn, genre) {
+  document.querySelectorAll('#page-catalog .genre-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  catalogGenre=genre;
+  renderCatalogGrid(genre, catalogSearch);
+}
+function searchCatalog(val) {
+  catalogSearch=val;
+  renderCatalogGrid(catalogGenre, val);
+}
+function filterGenre(btn, genre) {
+  document.querySelectorAll('#page-home .genre-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHomeGrid(genre);
+}
+
+// =========== TRAILERS ===========
+function renderTrailers(tag='all') {
+  const el = document.getElementById('trailers-grid');
+  const filtered = tag==='all' ? TRAILERS : TRAILERS.filter(t=>t.tag===tag);
+  el.innerHTML = filtered.map(t=>`
+    <div class="trailer-card" onclick="openTrailer('${t.ytId}','${t.title}','${t.meta}')">
+      <div class="trailer-thumb">
+        <img src="${t.thumb}" alt="${t.title}" loading="lazy">
+        <div class="play-btn">▶</div>
+      </div>
+      <div class="trailer-info">
+        <div class="trailer-title">${t.title}</div>
+        <div class="trailer-meta">${t.meta}</div>
+      </div>
+    </div>`).join('');
+}
+function filterTrailers(btn, tag) {
+  document.querySelectorAll('#page-trailers .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrailers(tag);
+}
+function openTrailer(ytId, title, meta) {
+  document.getElementById('trailer-iframe').src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-meta').textContent = meta;
+  document.getElementById('trailer-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('trailer-modal').classList.remove('open');
+  document.getElementById('trailer-iframe').src='';
+}
+document.getElementById('trailer-modal').addEventListener('click', function(e){if(e.target===this)closeModal();});
+
+// =========== RANKINGS ===========
+function renderRankings(list) {
+  const el = document.getElementById('rankings-list');
+  el.innerHTML = list.map(r=>`
+    <div class="rank-item">
+      <div class="rank-num">${r.rank < 10 ? '0'+r.rank : r.rank}</div>
+      <img class="rank-poster" src="${r.poster}" alt="${r.title}">
+      <div class="rank-info">
+        <div class="rank-title">${r.title}</div>
+        <div class="rank-meta">${r.year} · ${r.genre}</div>
+      </div>
+      <div class="rank-score">${r.score}</div>
+    </div>`).join('');
+}
+function switchRatingsTab(btn, mode) {
+  document.querySelectorAll('#page-ratings .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(mode==='year') renderRankings(RANKINGS_ALL.filter(r=>r.year>=2022||r.year==='2013–2023'));
+  else if(mode==='series') renderRankings(RANKINGS_ALL.filter(r=>r.genre==='Сериал'||r.genre==='Аниме'));
+  else renderRankings(RANKINGS_ALL);
+}
+
+// =========== WATCHLIST ===========
+function addToWatchlist(title, poster) {
+  if(!watchlist.find(w=>w.title===title)) {
+    watchlist.push({title, poster, status:'want'});
+    showToast(`«${title}» добавлен в ваш список`);
+    renderWatchlist();
+  } else {
+    showToast(`«${title}» уже в вашем списке`);
+  }
+}
+function removeFromWatchlist(title) {
+  watchlist = watchlist.filter(w=>w.title!==title);
+  renderWatchlist();
+}
+function renderWatchlist() {
+  const el = document.getElementById('watchlist-content');
+  const countEl = document.getElementById('wl-count');
+  const filtered = currentWLFilter==='all' ? watchlist : watchlist.filter(w=>w.status===currentWLFilter);
+  countEl.textContent = watchlist.length + ' ФИЛЬМОВ';
+  if(!watchlist.length) {
+    el.innerHTML = `<div class="watchlist-empty"><p style="font-size:1.3rem;margin-bottom:0.5rem;">Ваш список пуст</p><p>Добавляйте фильмы из каталога, нажав кнопку <strong style="color:var(--gold)">+ СПИСОК</strong></p></div>`;
+    return;
+  }
+  if(!filtered.length) {
+    el.innerHTML = `<div class="watchlist-empty"><p>Нет фильмов в этой категории</p></div>`;
+    return;
+  }
+  const statusLabels = {want:'Хочу посмотреть',watching:'Смотрю',done:'Просмотрено'};
+  const statusClass = {want:'status-want',watching:'status-watching',done:'status-done'};
+  el.innerHTML = `<div class="watchlist-grid">${filtered.map(w=>`
+    <div class="wl-card">
+      <button class="wl-remove" onclick="removeFromWatchlist('${w.title}')">✕</button>
+      <img src="${w.poster}" alt="${w.title}">
+      <div class="wl-title">${w.title}</div>
+      <div class="wl-status ${statusClass[w.status]}">${statusLabels[w.status]}</div>
+      <select style="background:var(--bg3);border:none;border-top:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.6rem;padding:4px 8px;width:100%;cursor:pointer;" onchange="updateStatus('${w.title}',this.value)">
+        <option value="want" ${w.status==='want'?'selected':''}>Хочу посмотреть</option>
+        <option value="watching" ${w.status==='watching'?'selected':''}>Смотрю</option>
+        <option value="done" ${w.status==='done'?'selected':''}>Просмотрено</option>
+      </select>
+    </div>`).join('')}</div>`;
+}
+function updateStatus(title, status) {
+  const item = watchlist.find(w=>w.title===title);
+  if(item) { item.status=status; renderWatchlist(); }
+}
+function filterWL(btn, filter) {
+  document.querySelectorAll('#page-watchlist .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentWLFilter = filter;
+  renderWatchlist();
+}
+
+// =========== REVIEWS ===========
+function renderReviews() {
+  document.getElementById('reviews-list').innerHTML = REVIEWS.map(r=>`
+    <div class="review-card fade-up">
+      <div class="review-header">
+        <img class="reviewer-avatar" src="${r.avatar}" alt="${r.user}">
+        <div>
+          <div class="reviewer-name">${r.user}</div>
+          <div class="review-date">${r.date}</div>
+        </div>
+      </div>
+      <div class="review-film">${r.film}</div>
+      <p class="review-text">${r.text}</p>
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+    </div>`).join('');
+}
+
+// =========== PICKS ===========
+function renderPicks() {
+  document.getElementById('picks-grid').innerHTML = PICKS.map(p=>`
+    <div class="pick-card">
+      <img class="pick-banner" src="${p.img}" alt="${p.title}" loading="lazy">
+      <div class="pick-body">
+        <div class="pick-label">${p.label}</div>
+        <div class="pick-title">${p.title}</div>
+        <p class="pick-desc">${p.desc}</p>
+      </div>
+    </div>`).join('');
+}
+
+// =========== COMMUNITY FEED ===========
+function renderCommunityFeed() {
+  const feed = [
+    ...REVIEWS.slice(0,3).map(r=>({...r,type:'review'})),
+  ];
+  document.getElementById('community-feed').innerHTML = feed.map(r=>`
+    <div class="review-card">
+      <div class="review-header">
+        <img class="reviewer-avatar" src="${r.avatar}" alt="${r.user}">
+        <div>
+          <div class="reviewer-name">${r.user}</div>
+          <div class="review-date">оставил рецензию · ${r.date}</div>
+        </div>
+      </div>
+      <div class="review-film">${r.film}</div>
+      <p class="review-text">${r.text}</p>
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+    </div>`).join('');
+}
+
+// =========== TOAST ===========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// =========== INIT ===========
+renderHomeGrid();
+renderCatalogGrid();
+renderTrailers();
+renderRankings(RANKINGS_ALL);
+renderReviews();
+renderPicks();
+renderCommunityFeed();
+renderWatchlist();
+</script>
+</body>
+</html>
